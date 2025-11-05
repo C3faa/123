@@ -1,0 +1,37 @@
+name: build
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      JAVA_TOOL_OPTIONS: "-Xmx3g -Xms512m -Dfile.encoding=UTF-8"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Gradle Build Action (8.14)
+        uses: gradle/gradle-build-action@v3
+        with:
+          gradle-version: 8.14
+
+      - name: Generate Gradle wrapper (8.14)
+        run: gradle wrapper --gradle-version 8.14
+
+      - name: Build
+        run: ./gradlew clean build --no-daemon --refresh-dependencies --stacktrace --info
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: neoseoul-dokkebi
+          path: build/libs/*.jar
